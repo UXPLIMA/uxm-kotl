@@ -1,0 +1,87 @@
+name: uxmKotl
+version: '${version}'
+main: com.uxplima.kotl.bootstrap.KotlPlugin
+loader: com.uxplima.kotl.bootstrap.KotlLoader
+api-version: '26.2'
+authors: ['UXPLIMA']
+description: 'King of the Ladder: hold the plate at the top of the tower.'
+website: 'https://www.uxplima.com'
+folia-supported: true
+
+dependencies:
+  server:
+    floodgate:
+      load: BEFORE
+      required: false
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+    Vault:
+      load: BEFORE
+      required: false
+    VaultUnlocked:
+      load: BEFORE
+      required: false
+    PlayerPoints:
+      load: BEFORE
+      required: false
+    EcoBits:
+      load: BEFORE
+      required: false
+    Treasury:
+      load: BEFORE
+      required: false
+    mcMMO:
+      load: BEFORE
+      required: false
+
+permissions:
+  uxmkotl.language:
+    description: 'Read this plugin in a language of your own.'
+    default: true
+  uxmkotl.admin.language:
+    description: Set or clear the language another player reads
+    default: op
+  uxmkotl.play:
+    description: Join the arena and fight for the crown
+    default: true
+
+  uxmkotl.admin.*:
+    description: Everything an operator does with this plugin
+    default: op
+  uxmkotl.admin.create:
+    description: Make an arena
+    default: op
+  uxmkotl.admin.delete:
+    description: Take an arena away
+    default: op
+  uxmkotl.admin.reset:
+    description: Take a player off the record and every board
+    default: op
+  uxmkotl.admin.edit:
+    description: Change an arena, its region and its spawns
+    default: op
+  uxmkotl.admin.enable:
+    description: Open an arena to players
+    default: op
+  uxmkotl.admin.disable:
+    description: Close an arena
+    default: op
+  uxmkotl.admin.list:
+    description: Read which arenas there are and what state each is in
+    default: op
+  uxmkotl.admin.tp:
+    description: Go to an arena
+    default: op
+  uxmkotl.admin.doctor:
+    description: Ask how this plugin is
+    default: op
+  uxmkotl.admin.version:
+    description: Read the version this server runs
+    default: op
+  uxmkotl.admin.reload:
+    description: Read the configuration and the arenas again
+    default: op
