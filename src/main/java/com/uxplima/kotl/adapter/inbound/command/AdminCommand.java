@@ -35,13 +35,14 @@ import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.health.HealthCheck;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmkotl", description = "Administer King of the Ladder")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmkotl", description = "Manage King of the Ladder")
 public final class AdminCommand {
 
     public static final String KEY = "uxmkotl";
@@ -89,7 +90,7 @@ public final class AdminCommand {
         list(sender);
     }
 
-    @FromConfig(value = "create", fallbackName = "create", description = "Write a new arena, empty and switched off")
+    @FromConfig(value = "create", fallbackName = "create", description = "Create an arena, turned off")
     @Permission("uxmkotl.admin.create")
     public void create(
             Sender sender,
@@ -109,7 +110,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(value = "set", fallbackName = "set", description = "Set one piece of one arena")
+    @FromConfig(value = "set", fallbackName = "set", description = "Change one setting of an arena")
     @Permission("uxmkotl.admin.edit")
     public void set(
             Sender sender,
@@ -130,10 +131,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(
-            value = "show",
-            fallbackName = "show",
-            description = "Print every piece of one arena, one per line, set or not")
+    @FromConfig(value = "show", fallbackName = "show", description = "Show every setting of an arena")
     @Permission("uxmkotl.admin.list")
     public void show(Sender sender, @Arg("arena") @SuggestUsing(ArenaSuggestions.KEY) String name) {
         Optional<ArenaDefinition> found = editArena.find(name);
@@ -162,7 +160,7 @@ public final class AdminCommand {
         definition.fault().ifPresent(fault -> messages.send(sender.bukkit(), Keys.of(fault)));
     }
 
-    @FromConfig(value = "edit", fallbackName = "edit", description = "Open the editor for an arena")
+    @FromConfig(value = "edit", fallbackName = "edit", description = "Open the editor of an arena")
     @Permission("uxmkotl.admin.edit")
     @PlayerOnly
     public void edit(Sender sender, @Arg("arena") @SuggestUsing(ArenaSuggestions.KEY) String name) {
@@ -175,13 +173,13 @@ public final class AdminCommand {
         menus.openEditor(player, id);
     }
 
-    @FromConfig(value = "enable", fallbackName = "enable", description = "Switch an arena on")
+    @FromConfig(value = "enable", fallbackName = "enable", description = "Turn an arena on")
     @Permission("uxmkotl.admin.enable")
     public void enable(Sender sender, @Arg("arena") @SuggestUsing(ArenaSuggestions.KEY) String name) {
         reportToggle(sender, editArena.enable(name), Keys.ARENA_ENABLED);
     }
 
-    @FromConfig(value = "disable", fallbackName = "disable", description = "Switch an arena off")
+    @FromConfig(value = "disable", fallbackName = "disable", description = "Turn an arena off")
     @Permission("uxmkotl.admin.disable")
     public void disable(Sender sender, @Arg("arena") @SuggestUsing(ArenaSuggestions.KEY) String name) {
         reportToggle(sender, editArena.disable(name), Keys.ARENA_TURNED_OFF);
@@ -213,7 +211,7 @@ public final class AdminCommand {
                 Text.placeholder("arena", definition.id().value()));
     }
 
-    @FromConfig(value = "reset", fallbackName = "reset", description = "Take a player off the record and every board")
+    @FromConfig(value = "reset", fallbackName = "reset", description = "Reset a player's record")
     @Permission("uxmkotl.admin.reset")
     public void reset(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         Optional<PlayerStats> found = ledger.named(name);
@@ -228,10 +226,7 @@ public final class AdminCommand {
         });
     }
 
-    @FromConfig(
-            value = "list",
-            fallbackName = "list",
-            description = "Every arena, as a menu for a player and as lines for the console")
+    @FromConfig(value = "list", fallbackName = "list", description = "List every arena")
     @Permission("uxmkotl.admin.list")
     public void list(Sender sender) {
         List<ArenaDefinition> all = catalog.definitions();
@@ -253,7 +248,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(value = "tp", fallbackName = "tp", description = "Stand at the spawn of an arena")
+    @FromConfig(value = "tp", fallbackName = "tp", description = "Teleport to an arena")
     @Permission("uxmkotl.admin.tp")
     @PlayerOnly
     @SuppressWarnings("FutureReturnValueIgnored")
@@ -282,7 +277,7 @@ public final class AdminCommand {
         messages.send(player, Keys.ARENA_TELEPORTED, Text.placeholder("arena", id));
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload the config and content files")
     @Permission("uxmkotl.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -296,7 +291,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmkotl.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
@@ -519,10 +514,7 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmkotl.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -530,6 +522,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -538,8 +531,8 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
